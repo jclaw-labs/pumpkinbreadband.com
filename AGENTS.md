@@ -14,6 +14,10 @@ A background watcher must distinguish an empty result from a failed poll. Verify
 
 If the Shell tool returns "no exit status" twice, that session's shell is dead. Stop probing it; have a subagent run the remaining commands in its own shell and return their full output in its final message.
 
+## Responding to me
+
+When you explain or ask, give me something to see or click: a diagram, table, chart or mockup, and a question card with options rather than a prose question.
+
 ## Git and pull requests
 
 When you change files, commit, push, and open a PR, or add a new commit to the existing PR. Exceptions are an explicit instruction not to ship, no changes to ship, secrets or credentials, or a repository I have not asked you to work in. Use the `create-pr` skill whenever you create or revise a PR. Give me the PR URL when done.

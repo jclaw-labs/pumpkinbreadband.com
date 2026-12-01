@@ -2,7 +2,7 @@
 # Every path below is a vendored copy. Edit the source in local-config,
 # not here; the next sync overwrites whatever it finds.
 source	https://github.com/jclaw-labs/local-config
-commit	18bf82ef022a8601d398424eb282513b5d36cdb5
+commit	d1b17573dc29a0a7a4cbb4581f6d2b7fe77d41d1
 file	9b5fe23717470b0a79561f8c91cbb74e981ac190	.claude/REVIEW.base.md
 file	7f06d0f68b26c6d7f86b1bf7dd3e25afd18e24ba	.claude/hooks/filter-test-output.sh
 file	7d70a5f97f41aa3a4524d231dac32418738bb073	.claude/skills/address-deep-review/SKILL.md
@@ -45,4 +45,4 @@ file	740f64b90a5553d055ec18767958c395650e93d2	.claude/skills/with-codex/codex-ru
 file	785577901e0ddfef41ea0b8bbb9b2787845b2a2b	.claude/skills/work-task-queue/SKILL.md
 file	0ce9e61c1fdd01b81f3f858a46f35ce6cd62dfb1	.claude/skills/writing-style/SKILL.md
 file	20e192f01bce8c47d457eb702f9252114dc124cb	.claude/verify-toolkit
-file	91724240c2cecf8a9bf6fbb4886049c29d600616	AGENTS.md
+file	11901b751a3d4e7b7565d78426b3785c1ca22f62	AGENTS.md
