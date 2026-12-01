@@ -89,6 +89,10 @@ merged changes, owner mappings, exact changed-file lists, and live `Touches`. Co
 and acceptance criteria still apply. If another change invalidates the plan, reconcile under
 section 10 rather than implementing against stale assumptions.
 
+When the issue has a comment starting with `<!-- fable-plan -->`, that brief is the plan. Follow
+its settled behavior, file plan, PR split and acceptance checks. Where the code proves the brief
+wrong, say so on the issue and in the PR body rather than departing from it silently.
+
 If stewardship returned an owner with an existing PR through a fresh `Ready` generation because
 review authorship was unrecoverable, preserve its locks and inspect that PR before changing code.
 The worker adopts or verifies the existing PR: establish its current head, ownership, diff,
@@ -250,7 +254,8 @@ worktree show.
   that is only in that worktree ends with this session and nobody else can fetch it, so first run
   the brief's `claim-replay` command, and while the Claim still names this session, commit any
   diff and push the worktree's branch; when it names anyone else, stop writing as `claim-task`
-  requires of the holder. Only a person's answer can release that Claim, and `steward-task-queue`
+  requires of the holder. Only a person's answer, or the Steward's `Answered:` comment that a
+  worker never writes, can release that Claim, and `steward-task-queue`
   section 7 exempts it from the two-hour release once the issue says so: post section 10's
   incomplete-handoff record as a comment on the owner issue that starts `Needs a person:` and
   names the pushed branch, its head, what remains, and why each worker stopped. Name the issue in

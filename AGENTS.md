@@ -18,7 +18,7 @@ If the Shell tool returns "no exit status" twice, that session's shell is dead. 
 
 When you change files, commit, push, and open a PR, or add a new commit to the existing PR. Exceptions are an explicit instruction not to ship, no changes to ship, secrets or credentials, or a repository I have not asked you to work in. Use the `create-pr` skill whenever you create or revise a PR. Give me the PR URL when done.
 
-Once a pushed branch may be under review, use new commits and an ordinary push. Do not amend or force-push away a reviewer's diff. Use `merge-stack` or `refresh-stack` for their sanctioned rebases, and name any force-pushed branches in your reply. Use `tidy-commits` only at the end. Follow `stacked-pr-rules` when splitting work across PRs, and update the stack outline with `pr-stack-section --apply`.
+Once a pushed branch may be under review, use new commits and an ordinary push. Do not amend or force-push away a reviewer's diff. Use `merge-stack` or `refresh-stack` for their sanctioned rebases, and name any force-pushed branches in your reply. Use `tidy-commits` only at the end. Follow `stacked-pr-rules` when splitting work across PRs and `pr-stack-content` when changing a PR that has PRs stacked on it, and update the stack outline with `pr-stack-section --apply`.
 
 Fetch the live PR body immediately before each edit, preserve my intervening edits, and follow `pr-body-rules`. Commit messages are one or two lines. On first mention, call a GitHub number `PR #123` or `issue #123`, including in link text.
 

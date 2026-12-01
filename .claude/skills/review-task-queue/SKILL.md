@@ -199,6 +199,26 @@ Before round 1, read the owner issue's latest `Review tier:` comment from the st
 then set the tier by `deep-review-orchestrate`'s **Review tiers**. A glance or light clean stop is a
 clean stop for section 7. The implementation worker's own view of its tier is not an input.
 
+When the owner issue has a comment starting with `<!-- fable-plan -->`, that brief is part of the
+spec: review the PR against its settled behavior, edge cases and acceptance checks, and report a
+departure the PR doesn't explain as a finding.
+
+When round 1's marker reports two or more must-address findings and the owner issue has neither
+a brief nor any `Fable plan:` comment, post `<prefix> Fable plan: requested (round 1: <n>
+must-address)` on the owner issue before those findings are addressed, starting the line with
+your agent prefix. Then wait in one shell loop, with no model turns, for the watcher's answer on
+the issue: up to 10 minutes for a `queue-dispatch: Fable plan` comment, and after `Fable plan
+started` up to 40 minutes more for the brief. Rounds 2 and 3 follow the brief when one arrives.
+On `skipped`, `control`, `stopped` or no answer, carry on as usual. Request once per issue.
+
+An ask beyond the PR's scope never holds a review open, per the shared rubric's scope rule. File
+each one as a follow-up issue in `Triage` after searching open issues and PRs (a match gets a
+comment instead), link it in the finding, and let the clean stop stand.
+
+Before round 1, read the queue repository's owner standing rules,
+`steward-task-queue/standing-rules/<owner>--<repository>.md`, and apply any grant they make to
+reviewers, such as running a benchmark. The limits in `steward-task-queue` section 2 still apply.
+
 After a clean review, go to section 7. Do not review a child while its reviewed parent remains
 unmerged: subscribe and wait for that PR to merge before selecting the next PR in the stack.
 
