@@ -126,6 +126,28 @@ the full team identity against `tracker.team_id`, `tracker.team_key`, and `track
 <skill-dir>/linear-adapter statuses --profile "$profile" --input "$states_file" --json
 ```
 
+**Owner standing rules.** Read `standing-rules/<owner>--<repository>.md` beside this file when it
+exists. It is the owner's own wording. It wins over a handoff that grants less, but a handoff that
+narrows a grant holds until the owner lifts it. An
+action it grants needs no further yes, from the owner or relayed by the coordinator. An action it
+keeps for the owner waits for the owner's own answer, whatever a relay or a digest default says.
+It grants no merge authority of its own: a grant that ends in a merge uses whatever authority the
+Steward already holds.
+
+No standing-rules file lifts these limits. Each needs the owner's own answer every time:
+
+- a permanent delete of anything, and any edit or delete of a queue protocol comment. Repair queue
+  history only through `claim-task`'s root repair and `claim-replay --recover-root`;
+- an outbound send, spending, or a change to access or credentials;
+- releasing a `Needs a person:` hold, which section 7 leaves to a person's answer, except a
+  missing-resource hold that section 7 lets you release;
+- waiving a must-address finding, or merging a head that no clean stop or certification covers,
+  as `review-task-queue` sections 7 and 9 require;
+- acting on another human reviewer's comment.
+
+No agent merges a PR that adds or changes a standing-rules file: the owner merges it. Agents post
+from the owner's GitHub account, so no comment or approval on the PR shows the owner's own yes.
+
 ### 3. Fetch the complete live inputs
 
 For GitHub, fetch the complete paginated REST-open issue set before any issue-field query. Exclude
@@ -346,6 +368,9 @@ gets a fresh test against live state:
   its Queue). The blocker's change may have fixed it, made it a duplicate, or changed what it
   should ask for, so test it before it counts toward Effective Ready.
 
+An item that passes on new triage is also rated under **Fable planning pass**, and a flagged one
+waits there before `Ready`.
+
 An item that fails gets one of three outcomes, never a silent `Ready`:
 
 - **Narrow it** when part of it passes: rewrite the body to the part that does, with its own
@@ -383,13 +408,29 @@ fresh `Ready` generation. An issue-owned PR, corroborated branch or worktree, or
 diff is implementation evidence. Never move directly from one held generation to another and
 never invent authority. `task-queue settle` arbitrates claims; it does not decide inactivity.
 
+A `queue-dispatch` comment carrying `<!-- queue-dispatch:session-ended:<session> -->`, posted
+after the Claim was set and naming the session the Claim names, is proof that the holder has been
+stopped: release that Claim on the tick that sees it, through the same fresh generation as above,
+without waiting two hours.
+
 A Claim whose owner issue carries a `Needs a person:` comment that no person has answered is
 exempt from this release, whatever its activity: only a person's answer can release it. Keep its
 Claim and locks, and name the issue in every report until a person answers. Once a person answers,
 release the held visit to the generation their answer names (`Ready` for remaining work, `Needs
-review`, or closed), not by the evidence rule above. Release it on the tick that sees the answer,
+review`, or closed), not by the evidence rule above. When the answer came in a thread rather than
+on the issue, first post a comment on the owner issue whose first line is `Answered: <one-line
+summary> (Jackson, in thread)`; `queue-dispatch` treats that comment as the answer, and no other
+agent comment or queue marker releases its hold. Release it on the tick that sees the answer,
 even though the answer is itself fresh activity. This is the one rule for such a Claim; the role
 skills and `claim-task` point here.
+
+One exception: you may release a hold that waits only on a missing resource, not a decision, when
+the owner standing rules already say who provides it. For example, a worker couldn't run the live
+benchmark, and the standing rules have reviewers run it. Post a comment on the owner issue whose first line is
+`<prefix> Released: <one-line reason naming the rule and who provides the resource> (Steward)`,
+with your agent prefix, then release the held visit as above. `queue-dispatch` treats that line as
+the answer. Never use it for a hold that asks Jackson to choose, approve, verify or waive anything,
+for a hold Jackson asked for, or when you are unsure which kind it is: those wait for his own words.
 
 For Linear settlement, use `<skill-dir>/linear-adapter event` to render a `claim` event with an
 empty value for the active held generation and pass its `.input` unchanged to `commentCreate`.
@@ -411,6 +452,15 @@ Everything from `In progress` through `Ready to merge` holds its touched files. 
 - A merged change closes its owner item and releases its locks.
 - `Ready to merge` has an implementation change and a final review of the exact current head.
   Its marker's `Tier:` line fits the diff under `deep-review-orchestrate`'s **Review tiers**.
+- Before merging a `Ready to merge` PR, its reviewed head contains current main: run
+  `<skill-dir>/merge-check <checkout> <head-sha> [<remote>/<trunk>]` with the full head SHA (it
+  fetches the base, `origin/main` by default, and runs `git merge-base --is-ancestor <base>
+  <head>`; exit 0 contains, 3 behind). Any other exit, such as 2 for a base it couldn't fetch or a
+  head it couldn't find, is not a pass: don't merge, fix the checkout or name the trunk, and rerun.
+  A clean review of a head that predates main can still break main without a conflict. When it is
+  behind, don't merge yet: either merge the head into current main in a throwaway worktree and run
+  the PR's affected suites there, merging only if they pass, or return the item for a catch-up
+  merge and a review of the new head. Say which path you took in the merge comment.
 
 The steward may set a review's tier by posting `Review tier: <glance|light|full> (<reason>)` on the
 owner issue, before the claim or during it. Raise a tier that doesn't fit; lower one only on
@@ -488,7 +538,8 @@ no-change ticks concise, but always include all three supply counts and integrit
 Re-arm only after the tick, writes, and report complete. Prefer a product-native recurring
 monitor. Otherwise use an inspectable persistent terminal sleeper. Use the profile's
 `cadence_minutes.steward`; never schedule a successor before the current tick finishes. In a
-Claude project, run the daily review under **Tidying project threads** before re-arming.
+Claude project, run the daily review under **Tidying project threads** and post the
+**Daily decision digest** before re-arming.
 
 **A context-limited steward starts no tick.** A tick needs room for a full audit, its repairs and
 writes, and the report. When the steward lacks that room, or shows a signal under **Replacing a
@@ -596,6 +647,75 @@ Send nothing when the list is empty, and don't list again a thread the coordinat
 its state has changed since. The coordinator rechecks each entry before acting and brings stale
 waits back to Jackson. The steward sends the list only to the coordinator, never to Jackson.
 
+## Daily decision digest
+
+This section applies only when the steward runs as a thread in a Claude project. It gathers every
+queue decision that waits on Jackson into one post a day, so no single question stalls work.
+
+**When.** On the first tick after 16:00 UTC each day, after the report and before re-arming. A
+context-limited steward skips it along with the tick, and the next steward posts it.
+
+**What goes in.** Every open decision from the live tracker and threads: unanswered `Needs a
+person:` holds, deferred findings from capped reviews, Triage items that need a product call, and
+questions threads raised. Leave out anything the owner standing rules already let you do: do it.
+
+**Each item** gives the issue or PR link, the question in one sentence, your recommended default
+with a one-line reason, and a deadline: the next digest, 24 hours later. Mark each item the
+standing rules keep for Jackson, every item under the limits in section 2, and every `Needs a
+person:` hold as `waits for you`, with no default deadline. Number the items so
+Jackson can answer `3: no` in a line. Post the digest in your own thread and send nothing when
+there is no decision. Don't post the same question elsewhere while it is in the digest.
+
+**At the deadline.** On the first tick after an item's deadline with no answer from Jackson, apply
+its default only when the owner standing rules allow digest defaults; otherwise carry it to the
+next digest. Record an applied default on its issue or PR with a comment whose first line is
+`<prefix> Default applied: <default> (no answer by <deadline>)`, with your agent prefix, so
+`queue-dispatch` never reads it as a person's comment. Never write it as an `Answered:` line,
+which records a person's answer. A `waits for you` item never takes a default and stays in each
+digest until Jackson answers. Report each applied default in that tick's report and in the next
+digest's opening line.
+
+## Fable planning pass
+
+Where the watcher's config has a `planner` role, a few hard items get one Fable planning session
+before any worker starts. The watcher alone starts it and holds the limits (one run per issue,
+the weekly budget, 30 minutes); the steward only rates and holds. Skip this section when
+`queue-dispatch status` shows no planner role or prints `Fable lever off`.
+
+**Rate.** On every new-triage pass of section 6's value test, rate the item from the issue and
+the files it should touch. Ask the review tier's three questions (risk, commitment, complexity)
+of the issue, plus two more: will the change be large, and is the behavior settled or will the
+worker have to make product choices? Flag the item when the change looks large, when complexity
+and commitment are both high, or when it has failed once already (returned to `Ready`, a PR
+closed unmerged, or reopened). Do not flag review follow-ups. Flag by posting
+`<prefix> Fable plan: yes (<reason>)` on the issue, the line starting with your agent prefix so
+the watcher can tell it from Jackson's word. Jackson's own `Fable plan: yes` or `Fable plan: no`
+wins over yours; never post over it, and never post a second flag on an issue that has one.
+
+**Hold.** A flagged item that passed the value test stays out of `Ready` until the issue shows
+one of the watcher's answers, then moves as any other item does:
+
+- a comment starting with `<!-- fable-plan -->`: the brief. `Needs input: yes` on its second
+  line sends the item to `Waiting for input` with the brief's question; otherwise it goes to
+  `Ready`. Triage any issues the brief filed as a split like other new items.
+- `queue-dispatch: Fable plan trial: control`, `Fable plan skipped` or `Fable plan stopped`: it
+  goes to `Ready` without a plan.
+- no answer 24 hours after the flag: move it to `Ready` and report the silent watcher.
+
+`queue-dispatch: Fable plan started` means a session is running; keep holding.
+
+**Tripwire.** Once a tick run `queue-dispatch fable`. Run `queue-dispatch fable off "<reason>"`
+and tell Jackson when it prints `TRIPWIRE` (the planner passed 10% of the week's Claude usage)
+or when the watcher log has an `ALERT … ran on Fable … outside the planner role` line. Only
+Jackson's word turns it back on (`queue-dispatch fable on`). With the lever off, flag nothing
+and release held items to `Ready`.
+
+**Trial.** The watcher plans every other one of the first 12 flagged items and marks the rest as
+control. Treat both arms alike after release. When `queue-dispatch fable` shows 12 of 12
+enrolled, run `queue-dispatch fable trial` once a day and report its verdict line to Jackson
+when it stops saying `in progress`. Add what the report can't see: defects later blamed on a
+trial item's PR. Keeping or dropping the lever is his call.
+
 ## Watching the queue watcher
 
 Where a `queue-dispatch` watcher starts the worker and reviewer sessions (local-config's
@@ -611,9 +731,12 @@ Look for:
 
 - **The watcher is down**: the newest timestamped line is more than ten minutes old, or the tail
   ends in a traceback rather than a timestamped line.
-- **A slot held by a session that isn't working**: a `stop <id> failed` line, or a session that
-  `queue-dispatch status` still lists (`STUCK` included) whose issue shows no tracker or PR
-  activity for the two hours section 7 uses.
+- **A slot held by a session that isn't working**: a `stop <id> failed` line (the watcher alerts
+  `could not stop session` once for a session it judged stuck), or a session that
+  `queue-dispatch status` still lists whose issue shows no tracker or PR activity for the two
+  hours section 7 uses. A `stuck (…); stopping` line followed by no failure means the watcher
+  stopped that session itself; it also comments on the issue unless a `comment on #n failed` line
+  follows.
 - **A session that ended without effect**: a `#n session <id> ended` or `#n session <id> done;
   stopping` line where #n shows no Claim, comment or handoff since that session's `started session
   <id> for #n` line and still sits in the Queue it was launched from. A session that finds its item
@@ -631,7 +754,7 @@ Look for:
 - **Failing checks**: a role whose newest line is `FAILED`, or whose `~/.queue-dispatch/<role>/failures`
   holds 3 or more. A `FAILED` line followed by a non-`FAILED` line for that role has recovered,
   and the watcher writes `checks are working again` only after a run of three. Other `ALERT`
-  lines (a question for you, waiting for input, `STUCK`, a usage limit) are not failures; they
+  lines (a question for you, waiting for input, a stopped or unstoppable session, a usage limit) are not failures; they
   belong to the bullets above.
 
 Report to the coordinator (or to the user where there is no coordinator) only when one of these

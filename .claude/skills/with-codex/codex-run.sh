@@ -44,7 +44,9 @@ if [ -z "${GIT_CONFIG_GLOBAL:-}" ] && git config --global --includes --list --sh
   done
 fi
 
-ROOTS="\"$GIT_COMMON\""
+REVIEW_RECORDS="$HOME/.local/state/deep-review"
+mkdir -p "$REVIEW_RECORDS"
+ROOTS="\"$GIT_COMMON\",\"$REVIEW_RECORDS\""
 [ "$GIT_DIR_ABS" = "$GIT_COMMON" ] || ROOTS="$ROOTS,\"$GIT_DIR_ABS\""
 IFS=: read -r -a EXTRA <<<"${CODEX_RUN_WRITABLE_ROOTS:-}"
 for p in "${EXTRA[@]}"; do [ -n "$p" ] && ROOTS="$ROOTS,\"$p\""; done

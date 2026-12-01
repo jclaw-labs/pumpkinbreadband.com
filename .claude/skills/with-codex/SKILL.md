@@ -63,7 +63,8 @@ Check each item; do the ones you can and ask Jackson for the rest in one message
    time; the script refuses an overlapping one.
 
 `codex-run` makes the checkout's git dirs writable in the sandbox, including a worktree's common
-dir, and swaps in a minimal git config when the global one lives where the sandbox can't read.
+dir, and `~/.local/state/deep-review`, where `deep-review-orchestrate` keeps its round records.
+It swaps in a minimal git config when the global one lives where the sandbox can't read.
 Optional environment: `CODEX_RUN_MODEL` (default `gpt-6.1-sol`), `CODEX_RUN_LOG_DIR` (default
 `~/.codex-runs/logs`), `CODEX_RUN_WRITABLE_ROOTS` (colon-separated extra writable paths, such as a
 tool cache).
