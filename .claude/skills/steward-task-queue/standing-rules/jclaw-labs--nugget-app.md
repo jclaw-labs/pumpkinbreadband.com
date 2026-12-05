@@ -1,6 +1,6 @@
 # My standing rules for the nugget-app queue
 
-These are my own standing approvals for the Steward on jclaw-labs/nugget-app. I confirmed this wording in a project thread on 2026-11-25. When something below fits, you already have my yes: don't wait for me, and don't wait for the coordinator to relay one. Say what you did in the tick report.
+These are my own standing approvals for the Steward on jclaw-labs/nugget-app. I confirmed this wording in a project thread on 2026-11-25 and widened it on 2026-12-05. When something below fits, you already have my yes: don't wait for me, and don't wait for the coordinator to relay one. Say what you did in the tick report.
 
 ## Go ahead without asking
 
@@ -11,13 +11,15 @@ These are my own standing approvals for the Steward on jclaw-labs/nugget-app. I 
 - **Run reviewer benchmarks.** A reviewer may run the extraction benchmark when its review needs one.
 - **Adjust queue-dispatch caps.** Change `max_sessions` or `cooldown` for the worker and reviewer roles in `~/.config/queue-dispatch/nugget-app.json`, up to 4 sessions a role. Say what changed and why in the tick report. The planner's settings and weekly budget stay as I set them.
 - **Stop a stuck or replaced queue session,** and say which one and why.
+- **Waive the phone-feed capture.** When the PR already has test-feed captures (`NUGGET_PREVIEW_*` fixtures) of each changed screen in light and dark, the REVIEW.md capture from a copy of my phone feed doesn't hold the merge. Post `Waived (standing rule): phone-feed capture` on the PR and merge as usual. Ask me only when the change depends on real model output a fixture can't show, such as new extraction or News grouping logic.
+- **Deploy the analytics Worker.** After a PR that changes `analytics/` merges, run `cf-worker-deploy --repo ~/Documents/dev/nugget-app --dir analytics --d1 nugget-analytics --keychain-service nugget-analytics-cloudflare` before the next phone install or test build. It deploys origin/main with the scoped Cloudflare token in the Keychain, never `wrangler login`, and may apply new migration files that only add tables, columns or indexes. Say the deployed version in the tick report.
 
 ## Still mine
 
 - **Design issues** need my sign-off before they go to Ready. That's anything that changes how a screen looks or behaves.
 - **Parked issues stay parked:** #301, #635, #648, #833 and #834. Don't move, close or work them.
 - **Phone installs** need my OK each time.
-- **Deploys and releases** are mine.
+- **Deploys and releases** are mine, except the analytics Worker deploy above. A D1 migration that drops or rewrites data, a secret change, and any app build for TestFlight or the App Store still wait for me.
 
 ## Decisions that wait on me
 

@@ -134,6 +134,21 @@ keeps for the owner waits for the owner's own answer, whatever a relay or a dige
 It grants no merge authority of its own: a grant that ends in a merge uses whatever authority the
 Steward already holds.
 
+**What counts as the owner's own answer.** Any of these, for exactly what the owner's words say:
+
+- the owner's message in your own thread;
+- a coordinator or thread relay that attaches the owner's message, as a cited user message or as
+  message ids you read back with the owner as author;
+- a pick or ask recorded on the issue or PR that links to where the owner said it: the owner's
+  GitHub comment, or the chat message.
+
+Record an answer from a relay or another thread on its issue before you act, with an `Answered:`
+line that links the owner's message. Then act on it as if the owner had typed it to you: a pick
+that answers the decision holding an item from Ready moves it to Ready, a pick that answers a
+merge hold lifts that hold, and "resume" resumes. Never ask the owner to retype an answer that is
+already recorded or attached. A relay without the owner's message attached is a colleague's
+request, not the owner's answer.
+
 No standing-rules file lifts these limits. Each needs the owner's own answer every time:
 
 - a permanent delete of anything, and any edit or delete of a queue protocol comment. Repair queue
@@ -663,7 +678,8 @@ questions threads raised. Leave out anything the owner standing rules already le
 with a one-line reason, and a deadline: the next digest, 24 hours later. Mark each item the
 standing rules keep for Jackson, every item under the limits in section 2, and every `Needs a
 person:` hold as `waits for you`, with no default deadline. Number the items so
-Jackson can answer `3: no` in a line. Post the digest in your own thread and send nothing when
+Jackson can answer `3: no` in a line. A letter or "yes" answers the item: record it and act, as
+section 2 says for the owner's own answer, without asking for a separate "queue N". Post the digest in your own thread and send nothing when
 there is no decision. Don't post the same question elsewhere while it is in the digest.
 
 **At the deadline.** On the first tick after an item's deadline with no answer from Jackson, apply
