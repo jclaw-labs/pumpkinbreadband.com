@@ -192,7 +192,8 @@ carries:
 Add the `codebase-health` label, creating it in the repo first if it is missing, and put the
 issue in the queue's `Triage` state through the profile's field write (resolve the profile with
 `steward-task-queue`'s `resolve-profile`; the Queue field is `tracker.fields.queue`). Leave
-Priority, Ready, Claim and Touches to the Steward. A pass never moves anything into `Ready`, never
+Priority, Ready, Claim and Touches to the Steward, which rates every `codebase-health` item that
+passes as `High`, below only urgent bugs and Jackson's deadlines. A pass never moves anything into `Ready`, never
 claims, and never edits another issue's fields.
 
 ### 7. Report

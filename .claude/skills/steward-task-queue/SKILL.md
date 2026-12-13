@@ -386,6 +386,16 @@ gets a fresh test against live state:
 An item that passes on new triage is also rated under **Fable planning pass**, and a flagged one
 waits there before `Ready`.
 
+**Priority.** Set Priority on every item that passes, using this order:
+
+1. `Urgent` is only for an urgent bug or an item with a deadline Jackson gave.
+2. `High` goes to every item labeled `codebase-health`. Triage those on the tick they appear,
+   before other `Triage` items.
+3. Everything else is rated `Medium` or `Low`.
+
+Apply the same order when you recheck an item already in `Ready`, and correct any item whose
+Priority breaks it.
+
 An item that fails gets one of three outcomes, never a silent `Ready`:
 
 - **Narrow it** when part of it passes: rewrite the body to the part that does, with its own
