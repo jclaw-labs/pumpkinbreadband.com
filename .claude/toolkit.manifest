@@ -2,7 +2,7 @@
 # Every path below is a vendored copy. Edit the source in local-config,
 # not here; the next sync overwrites whatever it finds.
 source	https://github.com/jclaw-labs/local-config
-commit	aa180b2b95060873262b381c7bc982fe42dc16f0
+commit	7ee8a43934f13b1c7bffb6c40962c289396fa765
 file	9b5fe23717470b0a79561f8c91cbb74e981ac190	.claude/REVIEW.base.md
 file	7f06d0f68b26c6d7f86b1bf7dd3e25afd18e24ba	.claude/hooks/filter-test-output.sh
 file	7d70a5f97f41aa3a4524d231dac32418738bb073	.claude/skills/address-deep-review/SKILL.md
@@ -13,6 +13,7 @@ file	972f5fb41e353ad1db75b6edfaff86ffa386fa7c	.claude/skills/claim-task/SKILL.md
 file	f2c79fd62eee1e3b6dcba9f1c491f79c4b815c01	.claude/skills/claim-task/claim-replay
 file	874ba97c3c3967e5bf0a32671c8bab78b43e652b	.claude/skills/claim-task/issue-fields
 file	1836f3e0672e9d7b665efa6fb2aa759a2f375f46	.claude/skills/claim-task/task-queue
+file	1423b979f2c47e776d40270cf47fa5cd34c97680	.claude/skills/codebase-health/SKILL.md
 file	08cc8b6344e94d5e5a37bc7c773f9a37ecd73249	.claude/skills/codex-queue/SKILL.md
 file	86d4788236122df12039ae93180918745461b9ca	.claude/skills/codex-queue/codex-tick.sh
 file	107d5a457b099a5021ca6ae21c532ed688833e7d	.claude/skills/create-pr/SKILL.md
