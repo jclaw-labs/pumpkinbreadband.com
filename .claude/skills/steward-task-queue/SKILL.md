@@ -356,8 +356,8 @@ Every tick:
    then select unblocked candidates in the queue's existing priority order and promote candidates
    that pass the value test until Effective Ready reaches `target_maximum` or no eligible
    candidate remains. Report a shortfall only after repairs and valuable candidates are exhausted.
-11. Where a queue watcher dispatches the role sessions, check its health under **Watching the
-   queue watcher**.
+11. Where a queue watcher dispatches the role sessions, check that it has a config for this
+   repository and that it is healthy, under **Watching the queue watcher**.
 12. Report each mutation, then re-arm the cadence.
 
 ### 6. Apply the value test before Ready
@@ -752,6 +752,32 @@ A steward that can't read the log or run `status` says so in its tick report rat
 the check silently.
 
 Line timestamps are UTC. The reset times inside usage-limit lines and in `status` are local time.
+
+**First confirm the watcher has a config for this repository.** The watcher reads one JSON file
+per repository from `~/.config/queue-dispatch/` and ignores any repository without one, so a
+healthy log can sit beside a queue nobody dispatches. Check it the way you can:
+
+- **On the Mac**, or through a session running there: `queue-dispatch status --repo OWNER/REPO`
+  with the profile's repository. It exits 3 and prints `no dispatcher config for` when no file
+  names it; otherwise it prints one line per role, as `<name> (OWNER/REPO): enabled, max N`. A
+  role that is `disabled` or `max 0` was throttled on purpose: mention it, but don't call it a
+  fault.
+- **From a cloud session that can't reach the Mac**, infer it from the tracker: an item that is
+  Effective Ready (or claimable in `Needs review`) and has had no claim for 30 minutes, six
+  watcher passes, while no other item in this repository holds a live claim for that role, so no
+  busy slot explains the wait. Before reporting, rule out the causes the tracker shows: a cooldown
+  after an earlier launch (a `queue-dispatch:` comment or a released claim on that issue within
+  two hours) or an unanswered `Needs a person:` note. What is left means the watcher is down, has
+  no config for this repository, or has that role off, and from the cloud you can't tell which,
+  so say so rather than picking one.
+
+Report a missing config, or the cloud symptom, once per tick until it clears, naming the waiting
+issues and giving the setup: the per-repository block under "Queue sessions on demand" in
+local-config's `README.md` (copy `launchd/queue-dispatch.example.json` to
+`~/.config/queue-dispatch/REPO.json` with the repository and clone filled in, clone it to
+`~/src/REPO-dispatch`, and open the clone in `claude` once to accept the trust prompt). Note that
+the example config has no `worker` role, so a copy dispatches reviews only until one is added.
+Don't write the file yourself: it lives on Jackson's Mac.
 
 Look for:
 
