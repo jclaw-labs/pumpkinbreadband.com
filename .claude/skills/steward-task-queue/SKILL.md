@@ -753,7 +753,7 @@ the check silently.
 
 Line timestamps are UTC. The reset times inside usage-limit lines and in `status` are local time.
 
-**First confirm the watcher has a config for this repository.** The watcher reads one JSON file
+**First confirm the watcher has a config for this repository, and a clone Claude Code trusts.** The watcher reads one JSON file
 per repository from `~/.config/queue-dispatch/` and ignores any repository without one, so a
 healthy log can sit beside a queue nobody dispatches. Check it the way you can:
 
@@ -761,21 +761,24 @@ healthy log can sit beside a queue nobody dispatches. Check it the way you can:
   with the profile's repository. It exits 3 and prints `no dispatcher config for` when no file
   names it; otherwise it prints one line per role, as `<name> (OWNER/REPO): enabled, max N`. A
   role that is `disabled` or `max 0` was throttled on purpose: mention it, but don't call it a
-  fault.
+  fault. It exits 4 and prints an `untrusted:` line when Claude Code has no trust recorded for the
+  clone or a folder above it, so `claude --bg` will refuse to start there; report that line, whose
+  command Jackson runs himself. Never accept or record trust on his behalf, by any route. A
+  `trust: unknown` line means it couldn't read Claude Code's config, so trust wasn't checked: say so.
 - **From a cloud session that can't reach the Mac**, infer it from the tracker: an item that is
   Effective Ready (or claimable in `Needs review`) and has had no claim for 30 minutes, six
   watcher passes, while no other item in this repository holds a live claim for that role, so no
   busy slot explains the wait. Before reporting, rule out the causes the tracker shows: a cooldown
   after an earlier launch (a `queue-dispatch:` comment or a released claim on that issue within
   two hours) or an unanswered `Needs a person:` note. What is left means the watcher is down, has
-  no config for this repository, or has that role off, and from the cloud you can't tell which,
-  so say so rather than picking one.
+  no config for this repository, has that role off, or can't start sessions in an untrusted
+  clone, and from the cloud you can't tell which, so say so rather than picking one.
 
 Report a missing config, or the cloud symptom, once per tick until it clears, naming the waiting
 issues and giving the setup: the per-repository block under "Queue sessions on demand" in
 local-config's `README.md` (copy `launchd/queue-dispatch.example.json` to
-`~/.config/queue-dispatch/REPO.json` with the repository and clone filled in, clone it to
-`~/src/REPO-dispatch`, and open the clone in `claude` once to accept the trust prompt). Note that
+`~/.config/queue-dispatch/REPO.json` with the repository and clone filled in, and clone it to
+`~/src/queue-dispatch/REPO`, which the one-time trust on `~/src/queue-dispatch` covers). Note that
 the example config has no `worker` role, so a copy dispatches reviews only until one is added.
 Don't write the file yourself: it lives on Jackson's Mac.
 
