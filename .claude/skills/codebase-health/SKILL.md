@@ -68,6 +68,9 @@ Collect inputs with git and REST only; GraphQL may be refused.
   kind, and fixes pushed after review.
 - **Issues** opened, reopened or closed in the window, especially `Main checks are failing`,
   queue items returned to `Ready`, PRs closed unmerged, and `Needs a person:` holds.
+- **Touches collisions** in a task-queue repo: the open items' Touches and the queue's
+  eligibility reasons from `task-queue snapshot` (the `touches code held by #N` reasons), plus
+  per-file change counts from the window's commits.
 - **The existing guardrails:** `scripts/check-main.sh`, the package scripts and lint configs,
   git hooks, `.claude/settings.json` hooks, `AGENTS.md`, `CLAUDE.md` and `REVIEW.md`.
 
@@ -129,6 +132,16 @@ existing cases. Look for:
   instead of reusing it, and copies that are later fixed in only one place. Industry data shows
   copy-paste rising and refactoring falling as AI writes more code. Checks: a duplicate-code
   detector such as jscpd with a ratchet; doc pointers to the shared helpers.
+- **Files that serialize parallel work** (task-queue repos): the queue locks whole files, so a
+  file that many changes pass through makes unrelated items wait for each other. Rank files by
+  commits in the window and by how many open items list them in Touches, and count Ready items
+  that can't start only because of a collision. Simulate the gain: count how many Ready items
+  could start if a file stopped colliding, and file a split only when it frees at least one item
+  or the file sits in the Touches of three or more open items. Typical fixes: a shared registry
+  or list becomes one file per entry, a large type becomes extension files by area, and a long
+  doc becomes topic files. Each split only moves code, ends with the Steward updating open
+  items' Touches, and is filed as its own refactor issue per file so the splits can run in
+  parallel.
 - **Hard-to-find code:** inconsistent file layout or naming, default exports, and one concept
   spread across differently named files, so agents can't grep or glob their way to the existing
   version and write a new one.
