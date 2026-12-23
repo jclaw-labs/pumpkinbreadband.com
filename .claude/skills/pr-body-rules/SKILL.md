@@ -1,6 +1,6 @@
 ---
 name: pr-body-rules
-description: How to write a pull request body back without destroying edits the author made in the browser, since `gh pr edit --body` replaces the whole body with no conflict detection, and how to recover a body that was clobbered. Use whenever you edit, revise, tighten, or rewrite a PR body, tick a checkbox in one, or splice screenshots into one. What a stacked PR's body carries is in `pr-stack-content`.
+description: How to write a pull request body back without destroying edits the author made in the browser, since `gh pr edit --body` replaces the whole body with no conflict detection, and how to recover a body that was clobbered. Use whenever you edit, revise, tighten, or rewrite a PR body, tick a checkbox in one, or splice screenshots into one. What a stacked PR's body carries is in `pr-stack-content`; what a check claim carries is in `check-evidence`.
 ---
 
 # Writing a PR body back

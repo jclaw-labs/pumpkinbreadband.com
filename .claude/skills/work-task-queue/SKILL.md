@@ -15,10 +15,20 @@ handoffs, and an armed worker monitor are the outputs.
 
 Read and follow these dependencies before touching the tracker:
 
-- [`steward-task-queue`](../steward-task-queue/SKILL.md) for profile resolution, validation,
-  backend access, live-input completeness, and monitoring.
+- `steward-task-queue`'s [references/profile.md](../steward-task-queue/references/profile.md)
+  for profile resolution, validation, and backend access, and its
+  [references/fetch.md](../steward-task-queue/references/fetch.md) for live-input completeness.
+  Don't read the Steward's whole `SKILL.md`. When this skill or one of those files names another of
+  its sections, such as Backend operations, section 9, or section 10's monitoring, read only that
+  section: `awk -v h='<heading>' 'match($0, /^#+ /) { if (p && RLENGTH - 1 <= l) exit; if (!p && $0 ~ "^#+ " h) { p = 1; l = RLENGTH - 1 } } p; END { exit !p }' <file>`,
+  where `<heading>` is the heading's own text, such as `9. ` for section 9 or `Backend operations`;
+  a nonzero exit means no heading matched. Under any profile other than GitHub, also read its
+  section 4 (`4. `) before normalizing. `<steward-task-queue-skill-dir>`, and every path those files
+  call `<skill-dir>` or `<stewardship-skill-dir>`, is the folder holding that `SKILL.md`, one level
+  above `references/`. `claim-task`'s line for standalone users doesn't apply to this role.
 - [`claim-task`](../claim-task/SKILL.md) for eligibility, claim arbitration, Queue transitions,
-  Claim, and file-lock rules.
+  Claim, and file-lock rules. Read its `SKILL.md`, and each file under its `references/` when the
+  `SKILL.md` says to.
 - [`create-pr`](../create-pr/SKILL.md) for committing, pushing, and opening or updating a draft PR.
 - [`stacked-pr-rules`](../stacked-pr-rules/SKILL.md) whenever more than one PR is proposed.
 

@@ -17,93 +17,12 @@ schedules the next tick only after the current one completes.
 
 ## Ordered workflow
 
-### 1. Resolve and validate the profile
-
-Derive `<skill-dir>` from the path used to read `SKILL.md`; do not assume the current
-working directory.
-
-Use the profile path selected by the user. Otherwise resolve it with the sibling resolver, run
-from the repository being stewarded:
-
-```bash
-profile="$(<skill-dir>/resolve-profile --output "$(mktemp)")"
-```
-
-It reads the `origin` remote as `owner/repository` (pass `--repository owner/repository` to
-override) and prefers `profiles/<owner>--<repository>.json` beside this file. With no
-repository-specific profile it instantiates the owner-wide `profiles/owners/<owner>.json` for
-that repository, so every `jclaw-labs` repository resolves to GitHub Issues without a file of
-its own. An owner-wide profile is a template and fails validation until it is resolved.
-
-Run the sibling validator by that explicit path before any tracker read:
-
-```bash
-<skill-dir>/validate-profile "$profile"
-```
-
-Stop before tracker access if resolution or validation fails. Report the profile path and
-validation error; do not infer missing mappings or capabilities. Before accepting a profile,
-the validator also runs the sibling dependency-free schema checker. That checker implements
-and audits every assertion keyword used by this bundled schema, including `oneOf` and
-`additionalProperties`; it is not a general-purpose Draft 2020-12 implementation.
-
-#### Cursor Cloud GitHub credential
-
-In Cursor Cloud, disable shell tracing before expanding
-`GH_JCLAW_LABS_ISSUE_TOKEN`, then guard each GitHub tracker request without terminating
-independent work:
-
-```bash
-set +x
-api_version="$(jq -er '.tracker.api_version' "$profile")"
-github_queue_api() {
-  set +x
-  if [ -z "${GH_JCLAW_LABS_ISSUE_TOKEN:-}" ]; then
-    printf '%s\n' 'github_queue_api: GH_JCLAW_LABS_ISSUE_TOKEN is required for GitHub queue traffic' >&2
-    return 64
-  fi
-  GH_TOKEN="$GH_JCLAW_LABS_ISSUE_TOKEN" gh api -H "X-GitHub-Api-Version: $api_version" "$@"
-}
-```
-
-The helper derives the API version from the validated profile and is the executable form of
-`GH_TOKEN="$GH_JCLAW_LABS_ISSUE_TOKEN" gh api -H "X-GitHub-Api-Version: $api_version" ...`. Route
-every Cursor Cloud GitHub queue read and write through `github_queue_api`; this includes
-every GitHub queue API read and write. Cursor Cloud agents must not invoke provider operations such as
-`list_issue_fields` or `list_issues`, because those provider tools cannot inherit this
-command-scoped shell credential. Never print, trace, or persist the secret. If the secret is
-missing, stop issue-side GitHub traffic for this tick; do not fall back to ambient `gh`
-authentication, `GITHUB_TOKEN`, or another credential. Report the issue capability gap, continue
-independent Git and PR probes, and recheck at the next stewardship tick. Classify a rejected
-operation by the capability and throttle rules under Backend operations rather than treating every
-`403` as loss of every queue capability.
-
-This is only for GitHub queue traffic; local agents keep their existing authentication, and the
-secret does not apply to Linear, git transport, branch pushes, or pull-request tools.
-
-For a GitHub profile, resolve the attribution once with `claim-task`'s sibling `task-queue` and
-retain it for every comment write and replay. It is the writing model's shorthand, such as
-`[Opus 5.5 Medium]`, or the profile's `writes.comment_prefix` when the model can't be named:
-
-```bash
-comment_prefix="$(<claim-skill-dir>/task-queue comment-prefix --profile "$profile")"
-```
-
-`task-queue`'s own claim and handoff writes resolve the same value. A Claude Code subagent puts
-`TASK_QUEUE_COMMENT_PREFIX=<the prefix its brief names>` on this command and on every
-`task-queue` command, since detection would read its parent's transcript and an export does not
-outlive one shell call.
-
-For a Linear profile, inspect `writes.mutation_capability` before planning a write. A supported
-profile explicitly acknowledges `cooperative-immutable-event-writers` and that hard-delete
-detection is unsupported. It also requires `steward-only-two-phase` Queue transitions. If the
-profile reports `supported: false`, or the environment cannot guarantee that every event-capable
-integration follows both policies, report **Linear mutations unsupported** and perform no Linear
-mutation. Read-only audit and normalization may continue.
+Step 1, resolving and validating the profile, is in [references/profile.md](references/profile.md): read it now and follow it. <!-- include: references/profile.md -->
 
 ### 2. Load the shared queue rules and backend protocol
 
-Read `claim-task/SKILL.md`, then locate its sibling `task-queue` executable. `claim-task`
+Read `claim-task/SKILL.md` and every file under its `references/`, then locate its sibling
+`task-queue` executable. `claim-task`
 owns queue eligibility, file locking, and claim settlement. This stewardship workflow owns the
 two-hour observable-activity decision described below; settlement only arbitrates contenders
 after a claimable generation exists. Run the executable instead of reimplementing eligibility or
@@ -163,29 +82,7 @@ No standing-rules file lifts these limits. Each needs the owner's own answer eve
 No agent merges a PR that adds or changes a standing-rules file: the owner merges it. Agents post
 from the owner's GitHub account, so no comment or approval on the PR shows the owner's own yes.
 
-### 3. Fetch the complete live inputs
-
-For GitHub, fetch the complete paginated REST-open issue set before any issue-field query. Exclude
-pull requests returned by the issues endpoint. REST-open membership is the authoritative graph
-boundary: GraphQL only enriches those issue numbers with queue fields, comments, blockers, and
-implementation links. A GraphQL issue absent from REST-open membership cannot block work, hold
-`Touches`, or count toward supply. Incomplete REST pagination fails the snapshot.
-
-For Linear, fetch every open tracker item in profile scope and every comment page with `includeArchived:
-true`, `orderBy: createdAt`, and each node's `archivedAt`, preserving the API's descending
-server order and each request's `after` cursor. For a Linear profile whose
-`project_id` is non-null, fetch all project items and then follow every incoming
-`inverseRelations` edge whose native type is `blocks` to fetch each referenced same-team open
-blocker, including blockers outside the configured project. Fetch every open
-implementation change in scope, including
-its owner item, head revision, review state, merge state, CI results, and complete changed-file
-list. For review selection, also fetch each implementation's author or session identities and the
-current review session identity. Also fetch merged changes needed to reconcile still-open owner
-items.
-
-Use available session transcripts, worktrees, processes, local diffs, and recent tracker
-activity when checking whether a holder is still alive. Missing local visibility is an
-unknown, not evidence of abandonment.
+Step 3, fetching the complete live inputs, is in [references/fetch.md](references/fetch.md): read it now and follow it. <!-- include: references/fetch.md -->
 
 ### 4. Normalize once
 
@@ -746,12 +643,36 @@ trial item's PR. Keeping or dropping the lever is his call.
 
 Where a `queue-dispatch` watcher starts the worker and reviewer sessions (local-config's
 `bin/queue-dispatch`, run by launchd every five minutes), the steward checks its health once a
-tick. Keep it cheap: read only the tail of `~/Library/Logs/queue-dispatch.log` (about the last
-200 lines, some eight hours) and `queue-dispatch status`. Never open session transcripts for this.
-A steward that can't read the log or run `status` says so in its tick report rather than skipping
-the check silently.
+tick. Keep it cheap: read only the watcher's log tail and its status, never session transcripts.
+Where you read them depends on where you run:
 
-Line timestamps are UTC. The reset times inside usage-limit lines and in `status` are local time.
+- **On the Mac**, or through a session running there: the tail of
+  `~/Library/Logs/queue-dispatch.log` (about the last 200 lines, some eight hours) and
+  `queue-dispatch status`.
+- **From the cloud**: the repository's health issue, a closed issue titled `queue-dispatch health`
+  that the watcher rewrites about every 15 minutes while the Mac is awake, and at once after an
+  `ALERT` for one of this repository's roles. Find it with `gh api -X GET search/issues -f
+  q='repo:OWNER/REPO is:issue in:title "queue-dispatch health"'`, taking the lowest-numbered issue
+  whose title matches exactly, and read it with `gh api repos/OWNER/REPO/issues/N --jq .body`. Its
+  `## status` block is `queue-dispatch status` for this repository plus a `failures:` line with
+  each role's streak, and its log tail holds the last 200 or so lines that name one of this
+  repository's roles or no role at all. Read both exactly as the log and `status` below, as of its
+  `published_at:` line. It isn't queue work: leave it closed, with no Queue fields and no comments.
+  Don't connect to the Mac over Remote Control for this check.
+
+A steward that can read neither says so in its tick report rather than skipping the check
+silently.
+
+Line timestamps and `published_at:` are UTC. The reset times inside usage-limit lines and in
+`status` are local time.
+
+**From the cloud, first check the health issue is fresh.** A `published_at:` more than 30 minutes
+old means the watcher hasn't run or couldn't publish since then: the Mac is asleep, off or
+offline, or the watcher is down, and from the cloud you can't tell which. The Mac sleeps by
+design, so a stale issue alone is not a fault. Report it, naming the `published_at:` time, only
+alongside the cloud symptom below (eligible work waiting 30 minutes with no claim). Otherwise
+judge the issue's lines as history as of `published_at:` and say nothing about them unless a
+fault below was still current then.
 
 **First confirm the watcher has a config for this repository, and a clone Claude Code trusts.** The watcher reads one JSON file
 per repository from `~/.config/queue-dispatch/` and ignores any repository without one, so a
@@ -765,7 +686,11 @@ healthy log can sit beside a queue nobody dispatches. Check it the way you can:
   clone or a folder above it, so `claude --bg` will refuse to start there; report that line, whose
   command Jackson runs himself. Never accept or record trust on his behalf, by any route. A
   `trust: unknown` line means it couldn't read Claude Code's config, so trust wasn't checked: say so.
-- **From a cloud session that can't reach the Mac**, infer it from the tracker: an item that is
+- **From the cloud**, the health issue's status block answers the same way: its role lines, an
+  `untrusted:` line or a `trust: unknown` line mean what they do above. No health issue means no
+  config names this repository, its file sets `"publish_health": false`, or the Mac runs a copy of
+  `queue-dispatch` from before publishing (rerun the README's `install` line); say which are
+  possible. Then, and while the issue is stale, infer it from the tracker: an item that is
   Effective Ready (or claimable in `Needs review`) and has had no claim for 30 minutes, six
   watcher passes, while no other item in this repository holds a live claim for that role, so no
   busy slot explains the wait. Before reporting, rule out the causes the tracker shows: a cooldown
@@ -774,18 +699,35 @@ healthy log can sit beside a queue nobody dispatches. Check it the way you can:
   no config for this repository, has that role off, or can't start sessions in an untrusted
   clone, and from the cloud you can't tell which, so say so rather than picking one.
 
-Report a missing config, or the cloud symptom, once per tick until it clears, naming the waiting
-issues and giving the setup: the per-repository block under "Queue sessions on demand" in
-local-config's `README.md` (copy `launchd/queue-dispatch.example.json` to
-`~/.config/queue-dispatch/REPO.json` with the repository and clone filled in, and clone it to
-`~/src/queue-dispatch/REPO`, which the one-time trust on `~/src/queue-dispatch` covers). Note that
-the example config has no `worker` role, so a copy dispatches reviews only until one is added.
-Don't write the file yourself: it lives on Jackson's Mac.
+**A missing config, on the Mac: add it.** When `status` exits 3 and you are on the Mac or have a
+session running there, add the repository yourself, once:
+
+1. Copy `launchd/queue-dispatch.example.json` to `~/.config/queue-dispatch/REPO.json`, with
+   `repository` set to `OWNER/REPO` and `repo_dir` to `~/src/queue-dispatch/REPO`. Never overwrite
+   an existing file there, and change no other repository's file.
+2. The example has no `worker` role, so a copy dispatches reviews only. Copy the `worker` role from
+   another repository's file in `~/.config/queue-dispatch/` and adapt its prompt to this
+   repository: its own `CODEX_QUEUE_HOME` names (`~/.codex-queue-worker-REPO` and `-b`, never
+   another repository's), the checks this repository runs, and nothing specific to the other one.
+   Set up each of those homes as codex-queue's one-time setup describes (a clone with its git dir
+   outside the work tree); `codex-tick` refuses a home that is missing.
+3. `git clone https://github.com/OWNER/REPO.git ~/src/queue-dispatch/REPO`, which the one-time
+   trust on `~/src/queue-dispatch` covers.
+4. Run `queue-dispatch status --repo OWNER/REPO` again and report its output and the roles you
+   added. An `untrusted:` line goes to Jackson as above.
+
+**Otherwise report it.** From the cloud, report a missing config, or the cloud symptom, once per
+tick until it clears, naming the waiting issues and giving the setup above (the per-repository
+block under "Queue sessions on demand" in local-config's `README.md`), since the file lives on
+Jackson's Mac.
 
 Look for:
 
-- **The watcher is down**: the newest timestamped line is more than ten minutes old, or the tail
-  ends in a traceback rather than a timestamped line.
+- **The watcher is down**: on the Mac, the newest timestamped line is more than ten minutes old,
+  or the tail ends in a traceback rather than a timestamped line. From the cloud, only a stale
+  `published_at:` shows it: the watcher publishes at the end of a pass that finished, so a pass
+  that crashes publishes nothing, and a repository whose roles are all disabled writes no lines
+  while its issue stays fresh.
 - **A slot held by a session that isn't working**: a `stop <id> failed` line (the watcher alerts
   `could not stop session` once for a session it judged stuck), or a session that
   `queue-dispatch status` still lists whose issue shows no tracker or PR activity for the two
