@@ -1,0 +1,5 @@
+{
+  "//": "Project-owned. Whether this project can build and test in a cloud session. Local, with Codex delegation, is the default either way; cloud is only on request. local-config wrote the first version and never overwrites it.",
+  "cloud": true,
+  "reason": "No macOS-only toolchain (Xcode project or Swift package) was found when this file was written. Set cloud to false if builds or tests need the Mac."
+}

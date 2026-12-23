@@ -82,7 +82,7 @@ A mechanism claim says **how** the system behaves, not merely what the diff inte
 
 Run the path that establishes the claim before putting it in the body. Use the evidence that fits the mechanism — construct the input, inspect the built artifact or dependency graph, observe the emitted payload, or read back the persisted result. Text search locates code; it does not prove runtime reachability, and a directory-scoped search cannot establish an import graph that leaves that directory on its first hop.
 
-If the path cannot be executed, write the statement as explicitly unverified when the uncertainty matters to review; otherwise leave it out. The body does not need a transcript, but it must not turn an inference into established context.
+If the path cannot be executed, write the statement as explicitly unverified when the uncertainty matters to review; otherwise leave it out. A full transcript isn't needed, but check claims still require the pasted result output under `check-evidence`. Never turn an inference into established context.
 
 ## Default body structure
 
@@ -243,6 +243,14 @@ target-only path in step 9.
 
 ### 4. Run local checks
 
+Read and follow [`check-evidence`](../check-evidence/SKILL.md).
+Record the full SHA the checks run on, each exact command, its exit status, and its real
+result-bearing output tail for the PR body. Claim a pass only for output you saw in this session
+at the PR's current head. Commit before the final verification run; a later commit makes earlier
+output historical, not current-head evidence. Include failed checks with output and skipped or
+blocked checks with an explicit not-run status and reason. Collapse long output in `<details>`;
+never replace it with a passing prose summary or invent output for a skipped check.
+
 Before pushing, run the project's check scripts so CI doesn't catch what local would have. This implements the global `Local checks` rule from `~/.agents/AGENTS.md` at the latest possible moment.
 
 Pick the package manager from the lockfile: `pnpm-lock.yaml` → `pnpm`, `yarn.lock` → `yarn`, otherwise `npm`. For non-JS repos, use the equivalent (`cargo check / clippy / test`, `go vet / test`, `pytest`, etc.).
@@ -251,7 +259,7 @@ Read `package.json` `scripts` and run the ones that exist, in this order:
 
 - `lint` — if it fails, try one auto-fix pass (`<pm> run lint -- --fix` or whatever the script accepts) and re-run.
 - `typecheck` — fix any errors before continuing.
-- `test` — fix any failures before continuing. If snapshot tests fail, **don't blindly run `--updateSnapshot` to make them green** — diff the snapshots and confirm the change is intentional first. If the test suite is slow and the change is non-test code, it's fine to scope to the affected package or to skip with a one-line note to the user; otherwise run it. If the PR changes tests, take the timing measurement here while you're already running them ("Test time" above).
+- `test` — fix any failures before continuing. If snapshot tests fail, **don't blindly run `--updateSnapshot` to make them green** — diff the snapshots and confirm the change is intentional first. If the test suite is slow and the change is non-test code, it's fine to scope to the affected package or to skip it, recording it in the PR body as `not run` with the reason; otherwise run it. If the PR changes tests, take the timing measurement here while you're already running them ("Test time" above).
 
 If a script doesn't exist, skip it silently. If `package.json` has none of these, mention once that no local check scripts were discovered and continue.
 
